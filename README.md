@@ -1,5 +1,7 @@
 # Customer Churn Prediction
 
+**Live Demo:** https://muskan-churn-predictor.streamlit.app
+
 A machine learning project that predicts whether a telecom customer is likely to leave (churn), so a company can reach out to at-risk customers before they go.
 
 ## Problem Statement
