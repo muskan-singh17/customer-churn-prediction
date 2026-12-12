@@ -1,9 +1,3 @@
-"""
-Customer Churn Predictor - Streamlit app
-Run locally : streamlit run app.py
-Needs       : best_churn_model.joblib (and Telco_customer_churn.xlsx as a backup) in the same folder.
-"""
-
 import joblib
 import pandas as pd
 import streamlit as st
@@ -11,7 +5,6 @@ import streamlit as st
 MODEL_PATH = "best_churn_model.joblib"
 DATA_PATH = "Telco_customer_churn.xlsx"
 
-# Columns jo training mein hataye gaye the (ID, location aur leakage columns)
 DROP_KEYS = {
     "customerid", "count", "country", "state", "city", "zipcode", "latlong",
     "latitude", "longitude", "churnvalue", "churnscore", "cltv", "churnreason",
@@ -53,9 +46,9 @@ def build_features(raw, feature_names):
     """Form ke answers ko wahi columns dena jo model ne training mein dekhe the."""
     row = {}
     for col in feature_names:
-        if col in raw:                      # number wale columns (Tenure, charges)
+        if col in raw:                     
             row[col] = float(raw[col])
-        else:                               # one-hot wale columns, jaise "Contract_Two year"
+        else:                              
             base, value = col.split("_", 1)
             row[col] = 1.0 if str(raw.get(base)) == value else 0.0
     return pd.DataFrame([row])[list(feature_names)]
@@ -122,7 +115,7 @@ def main():
         "Streaming TV": streaming_tv, "Streaming Movies": streaming_movies,
         "Contract": contract, "Paperless Billing": paperless,
         "Payment Method": payment, "Monthly Charges": monthly,
-        "Total Charges": tenure * monthly,   # approx: tenure x monthly
+        "Total Charges": tenure * monthly,
     }
 
     if st.button("Predict churn risk", type="primary"):
