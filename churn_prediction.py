@@ -72,10 +72,8 @@ finish_plot("eda_churn_by_gender.png")
 # ---------------------------------------------------------------
 # 4. DATA PREPROCESSING
 # ---------------------------------------------------------------
-# Column names kabhi "Customer ID" hote hain, kabhi "CustomerID", isliye
-# spaces hata kar, lowercase karke match karte hain.
 drop_keys = {
-    # ID aur location columns 
+    # ID and location columns 
     "customerid", "count", "country", "state", "city",
     "zipcode", "latlong", "latitude", "longitude",
     # LEAKAGE columns: 
