@@ -1,10 +1,3 @@
-"""
-Customer Churn Prediction (IBM Telco dataset, Excel version)
-Install : pip install pandas numpy matplotlib seaborn scikit-learn openpyxl joblib
-Run     : python churn_prediction_improved.py
-Keep Telco_customer_churn.xlsx in the same folder as this file.
-"""
-
 import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
@@ -20,7 +13,7 @@ from sklearn.metrics import (accuracy_score, precision_score, recall_score,
                              f1_score, classification_report, confusion_matrix)
 
 DATA_PATH = "Telco_customer_churn.xlsx"
-SHOW_PLOTS = True   # False kar do agar sirf images save karni hain
+SHOW_PLOTS = True   
 if not SHOW_PLOTS:
     matplotlib.use("Agg")
 
@@ -38,7 +31,7 @@ def finish_plot(filename):
 # 1. LOAD DATASET
 # ---------------------------------------------------------------
 df = pd.read_excel(DATA_PATH)
-df.columns = df.columns.str.strip()          # column names ke extra spaces hatao
+df.columns = df.columns.str.strip()         
 print("Dataset Shape:", df.shape)
 print(df.head())
 
@@ -47,11 +40,9 @@ print(df.head())
 # ---------------------------------------------------------------
 df = df.drop_duplicates()
 
-# Total Charges kuch rows mein blank text hota hai -> number banao
+
 df["Total Charges"] = pd.to_numeric(df["Total Charges"], errors="coerce")
 
-# Ye wo naye customers hain jinhone abhi tak kuch pay nahi kiya, isliye 0 bharo
-# (pehle NaN rehne se Logistic Regression error deta tha)
 df["Total Charges"] = df["Total Charges"].fillna(0)
 
 df = df.dropna(subset=["Churn Label"])
@@ -84,11 +75,11 @@ finish_plot("eda_churn_by_gender.png")
 # Column names kabhi "Customer ID" hote hain, kabhi "CustomerID", isliye
 # spaces hata kar, lowercase karke match karte hain.
 drop_keys = {
-    # ID aur location columns (model ko inki zarurat nahi)
+    # ID aur location columns 
     "customerid", "count", "country", "state", "city",
     "zipcode", "latlong", "latitude", "longitude",
-    # LEAKAGE columns: ye churn ka answer pehle se bata dete hain
-    "churnvalue",    # Churn Label ka 0/1 version (sabse bada leakage)
+    # LEAKAGE columns: 
+    "churnvalue",    
     "churnscore", "cltv", "churnreason",
 }
 cols_to_drop = [c for c in df.columns
@@ -96,7 +87,7 @@ cols_to_drop = [c for c in df.columns
 print("\nDrop kiye gaye columns:", cols_to_drop)
 df = df.drop(columns=cols_to_drop)
 
-# Target: Yes -> 1, No -> 0
+
 y = df["Churn Label"].map({"Yes": 1, "No": 0})
 X = pd.get_dummies(df.drop(columns=["Churn Label"]), drop_first=True)
 
@@ -112,13 +103,10 @@ X_train, X_test, y_train, y_test = train_test_split(
 # ---------------------------------------------------------------
 # 6 & 7. MODELS
 # ---------------------------------------------------------------
-# Pipeline = scaling + model ek saath (scaling sirf train data se seekhi jaati hai)
-# class_weight="balanced" dono models mein, taaki comparison fair rahe
 lr_model = make_pipeline(
     StandardScaler(),
     LogisticRegression(max_iter=2000, class_weight="balanced", random_state=42))
 
-# Random Forest ko scaling ki zarurat nahi hoti
 rf_model = RandomForestClassifier(
     n_estimators=200, class_weight="balanced", random_state=42)
 
@@ -162,7 +150,7 @@ print(results.to_string(index=False))
 results.to_csv("model_comparison.csv", index=False)
 
 # ---------------------------------------------------------------
-# 10. FEATURE IMPORTANCE (churn ke sabse bade reasons)
+# 10. FEATURE IMPORTANCE 
 # ---------------------------------------------------------------
 importances = pd.Series(rf_model.feature_importances_, index=X.columns)
 print("\nTop 5 features:\n", importances.sort_values(ascending=False).head(5).round(3))
@@ -172,9 +160,6 @@ importances.sort_values().tail(10).plot(kind="barh", color="teal")
 plt.title("Top 10 Features (Random Forest)")
 finish_plot("feature_importance.png")
 
-# ---------------------------------------------------------------
-# 11. BEST MODEL (F1 score ke hisaab se) save karo
-# ---------------------------------------------------------------
 best_name = results.sort_values("F1 Score", ascending=False).iloc[0]["Model"]
 joblib.dump(models[best_name], "best_churn_model.joblib")
 print(f"\nBest Model: {best_name} (saved as best_churn_model.joblib)")
