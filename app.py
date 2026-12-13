@@ -14,7 +14,6 @@ CONTRACTS = ["Month-to-month", "One year", "Two year"]
 PAYMENTS = ["Electronic check", "Mailed check",
             "Bank transfer (automatic)", "Credit card (automatic)"]
 
-# ---------- Default values for every widget (stored in session_state) ----------
 DEFAULTS = {
     "gender": "Male", "senior": "No", "dependents": "No", "tenure": 12,
     "phone": "Yes", "internet": "Fiber optic",
@@ -196,7 +195,6 @@ def main():
     model = load_model()
     feature_names = list(model.feature_names_in_)
 
-    # ---------------- Sidebar ----------------
     with st.sidebar:
         st.header("⚡ Quick profiles")
         st.selectbox("Load an example customer", list(PRESETS.keys()),
@@ -207,7 +205,6 @@ def main():
         st.markdown("**Tip:** try switching the contract type and watch the risk change in "
                     "the *What-if* section.")
 
-    # ---------------- Header with ℹ️ top right ----------------
     left, right = st.columns([12, 1])
     with left:
         st.markdown(
@@ -225,7 +222,7 @@ def main():
     st.write("")
     form_col, result_col = st.columns([1.25, 1], gap="large")
 
-    # ---------------- Inputs ----------------
+
     with form_col:
         st.subheader("Customer details")
         tab_profile, tab_services, tab_billing = st.tabs(
@@ -274,7 +271,7 @@ def main():
                 st.number_input("Monthly Charges", min_value=15.0, max_value=130.0,
                                 step=1.0, key="monthly")
 
-    # ---------------- Build model input ----------------
+    
     s = st.session_state
     no_internet = s["internet"] == "No"
 
@@ -283,10 +280,10 @@ def main():
 
     raw = {
         "Gender": s["gender"], "Senior Citizen": s["senior"],
-        "Partner": "No",  # removed from UI, default value
+        "Partner": "No", 
         "Dependents": s["dependents"], "Tenure Months": s["tenure"],
         "Phone Service": s["phone"],
-        "Multiple Lines": "No phone service" if s["phone"] == "No" else "No",  # removed from UI
+        "Multiple Lines": "No phone service" if s["phone"] == "No" else "No",  
         "Internet Service": s["internet"],
         "Online Security": addon("online_security"),
         "Online Backup": addon("online_backup"),
@@ -304,7 +301,7 @@ def main():
     prob = min(max(prob, 0.0), 1.0)
     level, color, dot = risk_level(prob)
 
-    # ---------------- Result ----------------
+    
     with result_col:
         st.subheader("Live prediction")
         st.markdown(f"""
@@ -326,7 +323,7 @@ def main():
         else:
             st.success("Low risk. This customer is likely to stay.")
 
-    # ---------------- Insights row: factors + what-if side by side ----------------
+
     st.divider()
     f_col, w_col = st.columns(2, gap="large")
 
