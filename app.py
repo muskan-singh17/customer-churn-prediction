@@ -326,37 +326,43 @@ def main():
         else:
             st.success("Low risk. This customer is likely to stay.")
 
+    # ---------------- Insights row: factors + what-if side by side ----------------
+    st.divider()
+    f_col, w_col = st.columns(2, gap="large")
+
+    with f_col:
+        st.subheader("📊 Why this score?")
         factors = top_factors(model, X)
         if factors is not None and len(factors) > 0:
-            st.markdown("**Top factors for this customer**")
-            st.caption("Positive values push churn risk up, negative values pull it down.")
+            st.caption("Red bars push churn risk up, green bars pull it down.")
             factor_df = pd.DataFrame({
                 "Raises risk": factors.clip(lower=0),
                 "Lowers risk": factors.clip(upper=0),
             })
-            st.bar_chart(factor_df, horizontal=True, height=260,
+            st.bar_chart(factor_df, horizontal=True, height=300,
                          color=["#dc2626", "#16a34a"])
+        else:
+            st.caption("The factor breakdown is available for the Logistic Regression model.")
 
-    # ---------------- What-if section ----------------
-    st.divider()
-    st.subheader("🔮 What-if: how does the contract type change the risk?")
-    what_if = {}
-    for c in CONTRACTS:
-        r = dict(raw)
-        r["Contract"] = c
-        p = float(model.predict_proba(build_features(r, feature_names))[0][1])
-        what_if[c] = min(max(p, 0.0), 1.0) * 100
+    with w_col:
+        st.subheader("🔮 What-if: contract type")
+        what_if = {}
+        for c in CONTRACTS:
+            r = dict(raw)
+            r["Contract"] = c
+            p = float(model.predict_proba(build_features(r, feature_names))[0][1])
+            what_if[c] = min(max(p, 0.0), 1.0) * 100
 
-    w1, w2 = st.columns([1.4, 1])
-    with w1:
-        st.bar_chart(pd.Series(what_if, name="Churn risk (%)"), height=260)
-    with w2:
+        st.caption("How the risk changes if this customer were on a different contract.")
+        st.bar_chart(pd.Series(what_if, name="Churn risk (%)"), height=300)
+
         best = min(what_if, key=what_if.get)
         current = what_if[s["contract"]]
         saving = current - what_if[best]
-        st.metric("Current contract risk", f"{current:.1f}%")
+        m1, m2 = st.columns(2)
+        m1.metric("Current contract risk", f"{current:.1f}%")
         if best != s["contract"] and saving > 0.5:
-            st.metric(f"Best option: {best}", f"{what_if[best]:.1f}%",
+            m2.metric(f"Best: {best}", f"{what_if[best]:.1f}%",
                       delta=f"-{saving:.1f} pts", delta_color="inverse")
             st.caption(f"Moving this customer to a **{best}** contract could reduce "
                        "their risk the most.")
