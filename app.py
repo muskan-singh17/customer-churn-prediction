@@ -109,7 +109,15 @@ def top_factors(model, X, n=6):
         contrib = pd.Series(clf.coef_[0] * xs, index=X.columns)
         contrib = contrib[contrib.abs() > 1e-6]
         top = contrib.reindex(contrib.abs().sort_values(ascending=False).index).head(n)
-        top.index = [i.replace("_", ": ") for i in top.index]
+        labels = []
+        for col in top.index:
+            val = X.iloc[0][col]
+            if "_" in col:
+                base, cat = col.split("_", 1)
+                labels.append(f"{base}: {cat}" if val >= 0.5 else f"{base} is not {cat}")
+            else:
+                labels.append(f"{col} ({val:.0f})")
+        top.index = labels
         return top.sort_values()
     except Exception:
         return None
@@ -170,7 +178,8 @@ def info_content():
         "- 🟠 Medium: 35% to 60%\n"
         "- 🔴 High: above 60%\n\n"
         "**Note:** the model uses class balancing to catch more churners, so the score "
-        "is a *relative risk indicator*, not an exact probability.\n\n"
+        "is a *relative risk indicator*, not an exact probability. "
+        "Partner and multiple lines are set to No by default.\n\n"
         "**Built with:** Python, Scikit-learn, Streamlit  \n"
         "**Dataset:** IBM Telco Customer Churn  \n"
         "**Code:** github.com/muskan-singh17/customer-churn-prediction"
@@ -321,7 +330,12 @@ def main():
         if factors is not None and len(factors) > 0:
             st.markdown("**Top factors for this customer**")
             st.caption("Positive values push churn risk up, negative values pull it down.")
-            st.bar_chart(factors, horizontal=True, height=260)
+            factor_df = pd.DataFrame({
+                "Raises risk": factors.clip(lower=0),
+                "Lowers risk": factors.clip(upper=0),
+            })
+            st.bar_chart(factor_df, horizontal=True, height=260,
+                         color=["#dc2626", "#16a34a"])
 
     # ---------------- What-if section ----------------
     st.divider()
